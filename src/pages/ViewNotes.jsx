@@ -9,6 +9,7 @@ const ViewNotes = () => {
   const dispatch = useDispatch();
   const { notes, loading, error } = useSelector((state) => state.notes);
 
+  console.log(notes)
   useEffect(() => {
     dispatch(fetchNotes());
   }, [dispatch]);
