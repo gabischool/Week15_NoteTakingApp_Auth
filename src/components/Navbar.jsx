@@ -1,11 +1,5 @@
 import {
-  Sticker as Sticky,
-  Plus,
-  List,
-  LogOut,
-  LogIn,
-  UserPlus,
-} from "lucide-react";
+  Sticker as Sticky,  Plus,  List,  LogOut,  LogIn,  UserPlus,} from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../store/slices/authSlice";
@@ -34,7 +28,9 @@ const Navbar = () => {
           </Link>
 
           <div className="flex gap-4">
-       
+
+          { isAuthenticated ? (
+            <> 
                 <Link
                   to="/"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -59,6 +55,11 @@ const Navbar = () => {
                   <span>View All</span>
                 </Link>
 
+                     <div  className="flex items-center gap-1 px-3 py-2 rounded-md transition-colors hover:bg-gray-100 text-gray-700 opacity-80 ">
+                    {user.email}
+                    </div>
+
+
                 <button
                   onClick={handleLogout}
                   className="flex items-center gap-1 px-3 py-2 rounded-md transition-colors hover:bg-gray-100 text-gray-700"
@@ -66,8 +67,14 @@ const Navbar = () => {
                   <LogOut size={18} />
                   <span>Logout</span>
                 </button>
- 
+
+                </>
+
+                ) : (
       
+
+                  <> 
+
                 <Link
                   to="/login"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -80,6 +87,9 @@ const Navbar = () => {
                   <span>Login</span>
                 </Link>
 
+                 
+
+
                 <Link
                   to="/register"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -91,6 +101,9 @@ const Navbar = () => {
                   <UserPlus size={18} />
                   <span>Register</span>
                 </Link>
+                </>
+         ) } 
+
      
           </div>
         </nav>
