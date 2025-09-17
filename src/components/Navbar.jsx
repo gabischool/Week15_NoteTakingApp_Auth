@@ -46,7 +46,10 @@ const Navbar = () => {
                   <Plus size={18} />
                   <span>Create</span>
                 </Link>
-
+  
+                  {isAuthenticated  ? (
+                    <>
+                    
                 <Link
                   to="/notes"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -66,7 +69,9 @@ const Navbar = () => {
                   <LogOut size={18} />
                   <span>Logout</span>
                 </button>
- 
+                </>
+                  ) : (
+                    <>
       
                 <Link
                   to="/login"
@@ -91,8 +96,10 @@ const Navbar = () => {
                   <UserPlus size={18} />
                   <span>Register</span>
                 </Link>
-     
+           </>
+                )}
           </div>
+    
         </nav>
       </div>
     </header>
