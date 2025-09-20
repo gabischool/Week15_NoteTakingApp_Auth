@@ -65,7 +65,7 @@ To complete this project, you are required to implement the full authentication 
   - Use Redux to check if the user is authenticated.
   - Redirect users as appropriate (e.g., to login if not authenticated, to notes if already authenticated).
   - Handle loading states.
-
+ 
 - **src/pages/Login.jsx**:
 
   - Implement the login form using `react-hook-form` and `zod` for validation.
