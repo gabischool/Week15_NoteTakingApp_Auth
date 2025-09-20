@@ -21,10 +21,12 @@ const Navbar = () => {
     navigate("/login");
   };
 
+  
   return (
     <header className="bg-white shadow-sm">
       <div className="container mx-auto px-4 py-4">
         <nav className="flex items-center justify-between">
+
           <Link
             to="/"
             className="flex items-center gap-2 text-yellow-600 font-bold text-xl"
@@ -32,9 +34,14 @@ const Navbar = () => {
             <Sticky size={24} />
             <span>Sticky Notes</span>
           </Link>
+          
+          
+            
 
+          
           <div className="flex gap-4">
-       
+          {isAuthenticated ? (
+            <> 
                 <Link
                   to="/"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -56,7 +63,9 @@ const Navbar = () => {
                   }`}
                 >
                   <List size={18} />
-                  <span>View All</span>
+                  <span>View All
+                  {user?.username}
+                  </span>
                 </Link>
 
                 <button
@@ -66,8 +75,10 @@ const Navbar = () => {
                   <LogOut size={18} />
                   <span>Logout</span>
                 </button>
- 
-      
+                </>
+              
+              ): ( 
+                <> 
                 <Link
                   to="/login"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -79,7 +90,7 @@ const Navbar = () => {
                   <LogIn size={18} />
                   <span>Login</span>
                 </Link>
-
+                
                 <Link
                   to="/register"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -91,8 +102,14 @@ const Navbar = () => {
                   <UserPlus size={18} />
                   <span>Register</span>
                 </Link>
-     
+                </>
+               
+                
+                )}
           </div>
+          
+          
+               
         </nav>
       </div>
     </header>

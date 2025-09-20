@@ -94,6 +94,7 @@ router.post("/register", async (req, res) => {
   }
 });
 
+
 // Login
 router.post("/login", async (req, res) => {
   try {
@@ -138,6 +139,8 @@ router.post("/login", async (req, res) => {
     }
   }
 });
+
+
 
 // Check authentication status
 router.get("/check", async (req, res) => {
