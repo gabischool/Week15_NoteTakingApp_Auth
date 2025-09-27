@@ -25,6 +25,7 @@ const Navbar = () => {
     <header className="bg-white shadow-sm">
       <div className="container mx-auto px-4 py-4">
         <nav className="flex items-center justify-between">
+          {/* Logo */}
           <Link
             to="/"
             className="flex items-center gap-2 text-yellow-600 font-bold text-xl"
@@ -33,8 +34,13 @@ const Navbar = () => {
             <span>Sticky Notes</span>
           </Link>
 
-          <div className="flex gap-4">
-       
+          {/* Links */}
+          <div className="flex items-center gap-6">
+            {isAuthenticated ? (
+              <>
+              
+
+                {/* Authenticated links */}
                 <Link
                   to="/"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -58,6 +64,11 @@ const Navbar = () => {
                   <List size={18} />
                   <span>View All</span>
                 </Link>
+                 
+                    {/* Welcome message */}
+                <span className="text-gray-700 font-medium">
+                {user?.name || user?.email || "User"}
+                </span>
 
                 <button
                   onClick={handleLogout}
@@ -66,8 +77,10 @@ const Navbar = () => {
                   <LogOut size={18} />
                   <span>Logout</span>
                 </button>
- 
-      
+              </>
+            ) : (
+              <>
+                {/* Guest links */}
                 <Link
                   to="/login"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -91,7 +104,8 @@ const Navbar = () => {
                   <UserPlus size={18} />
                   <span>Register</span>
                 </Link>
-     
+              </>
+            )}
           </div>
         </nav>
       </div>

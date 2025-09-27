@@ -13,28 +13,67 @@ export const checkAuthStatus = createAsyncThunk(
     // 1. Make a GET request to /auth/check
     // 2. Return the response data
     // 3. Handle errors appropriately
+    try {
+      const response = await axios.get(`${BASE_URL}/auth/check`);
+      return response.data.user;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        return rejectWithValue(error.response.data);
+      } else {
+        return rejectWithValue({ message: "Network Error" });
+      }
+    }
   }
 );
 
 // TODO: Implement login thunk
-export const login = createAsyncThunk(
-  "auth/login",
-  async (credentials, { rejectWithValue }) => {
+export const loginUser = createAsyncThunk(
+  "auth/loginUser",
+  async (userData, { rejectWithValue }) => {
     // TODO: Implement login functionality
     // 1. Make a POST request to /auth/login with credentials
-    // 2. Return the response data
+     // 2. Return the response data
     // 3. Handle errors appropriately
+      try {
+        const response = await axios.post(`${BASE_URL}/auth/login`, userData, {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }); 
+        return response.data;
+      } catch (error) {
+        if (error.response && error.response.data) {
+          return rejectWithValue(error.response.data);
+        } else {
+          return rejectWithValue({ message: "Network Error" });
+        }
+      }
+   
   }
 );
 
 // TODO: Implement register thunk
-export const register = createAsyncThunk(
-  "auth/register",
+export const registerUser = createAsyncThunk(
+  "auth/registerUser",
   async (userData, { rejectWithValue }) => {
     // TODO: Implement registration functionality
     // 1. Make a POST request to /auth/register with userData
     // 2. Return the response data
     // 3. Handle errors appropriately
+    try {
+      const response = await axios.post(`${BASE_URL}/auth/register`, userData, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      return response.data.user;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        return rejectWithValue(error.response.data);
+      } else {
+        return rejectWithValue({ message: "Network Error" });
+      }
+    }
   }
 );
 
@@ -45,6 +84,15 @@ export const logout = createAsyncThunk(
     // TODO: Implement logout functionality
     // 1. Make a POST request to /auth/logout
     // 2. Handle errors appropriately
+    try {
+      await axios.post(`${BASE_URL}/auth/logout`);
+    } catch (error) {
+      if (error.response && error.response.data) {
+        return rejectWithValue(error.response.data);
+      } else {
+        return rejectWithValue({ message: "Network Error" });
+      }
+    }
   }
 );
 
@@ -66,9 +114,68 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     builder;
     // TODO: Add cases for checkAuthStatus
+    builder.addCase(checkAuthStatus.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    });
+    builder.addCase(checkAuthStatus.fulfilled, (state, action) => {
+      state.loading = false;
+      state.isAuthenticated = true;
+      state.user = action.payload;
+    });
+    builder.addCase(checkAuthStatus.rejected, (state, action) => {
+      state.loading = false;
+      state.isAuthenticated = false;
+      state.user = null;
+      state.error = action.payload ? action.payload.message : action.error.message;
+    });
+
     // TODO: Add cases for login
+    builder.addCase(loginUser.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    });
+    builder.addCase(loginUser.fulfilled, (state, action) => {
+      state.loading = false;
+      state.isAuthenticated = true;
+      state.user = action.payload;
+    });
+    builder.addCase(loginUser.rejected, (state, action) => {
+      state.loading = false;
+      state.isAuthenticated = false;
+      state.user = null;
+      state.error = action.payload ? action.payload.message : action.error.message;
+    });
     // TODO: Add cases for register
+    builder.addCase(registerUser.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    });
+    builder.addCase(registerUser.fulfilled, (state, action) => {
+      state.loading = false;
+      state.isAuthenticated = true;
+      state.user = action.payload;
+    });
+    builder.addCase(registerUser.rejected, (state, action) => {
+      state.loading = false;
+      state.isAuthenticated = false;
+      state.user = null;
+      state.error = action.payload ? action.payload.message : action.error.message;
+    });
     // TODO: Add cases for logout
+    builder.addCase(logout.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    });
+    builder.addCase(logout.fulfilled, (state) => {
+      state.loading = false;
+      state.isAuthenticated = false;
+      state.user = null;
+    });
+    builder.addCase(logout.rejected, (state, action) => {
+      state.loading = false;
+      state.error = action.payload ? action.payload.message : action.error.message;
+    });
   },
 });
 
