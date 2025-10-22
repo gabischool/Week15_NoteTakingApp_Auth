@@ -1,4 +1,37 @@
+import { useForm} from "react-hook-form"
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { registerUser } from "../store/slices/authSlice";
+
+
+
 const Register = () => {
+  const {
+  register,
+  handleSubmit,
+  formState: { errors }
+} = useForm();
+
+
+   const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const { status, } = useSelector((state) =>state.auth)
+  
+
+//react hook form = handles forms
+
+// Function to send information to the redux toolkit 
+
+
+
+ const onSubmit = async (data) => {
+     try {
+     await dispatch(registerUser(data)).unwrap();
+     navigate("/login");
+   } catch (error) {
+     console.log(error);}
+   }
+   
   return (
     <div className="min-h-[60vh] flex items-center justify-center">
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
@@ -6,7 +39,7 @@ const Register = () => {
           Create an Account
         </h2>
 
-        <form className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)}className="space-y-4">
           <div>
             <label
               htmlFor="email"
@@ -16,10 +49,12 @@ const Register = () => {
             </label>
             <input
               type="email"
+              {...register('email')}
               id="email"
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"
               placeholder="Enter your email"
             />
+            {errors.email && <p>{errors.email.message}</p>}
           </div>
 
           <div>
@@ -30,11 +65,13 @@ const Register = () => {
               Password
             </label>
             <input
+            {...register('password')}
               type="password"
               id="password"
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"
               placeholder="Enter your password"
             />
+            {errors.password && <p>{errors.password.message}</p>}
           </div>
 
           <div>
@@ -45,11 +82,13 @@ const Register = () => {
               Confirm Password
             </label>
             <input
+            {...register('password')}
               type="password"
               id="confirmPassword"
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"
               placeholder="Confirm your password"
             />
+            {errors.password && <p>{errors.password.message}</p>}
           </div>
 
           <button

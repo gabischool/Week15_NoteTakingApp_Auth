@@ -7,8 +7,8 @@ import { fetchNotes, deleteNote } from "../store/slices/notesSlice";
 
 const ViewNotes = () => {
   const dispatch = useDispatch();
-  const { notes, loading, error } = useSelector((state) => state.notes);
-
+    const { notes, loading, error } = useSelector((state) => state.notes);
+console.log(notes)
   useEffect(() => {
     dispatch(fetchNotes());
   }, [dispatch]);
