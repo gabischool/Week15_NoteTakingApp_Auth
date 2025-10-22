@@ -1,50 +1,73 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-import { BASE_URL } from "../BaseUrl";
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import axios from 'axios';
+import { BASE_URL } from '../BaseUrl';
 
 // Configure axios to include credentials
 axios.defaults.withCredentials = true;
 
-// TODO: Implement checkAuthStatus thunk
+// Implement checkAuthStatus thunk
 export const checkAuthStatus = createAsyncThunk(
-  "auth/checkStatus",
+  'auth/checkStatus',
   async (_, { rejectWithValue }) => {
-    // TODO: Implement authentication status check
-    // 1. Make a GET request to /auth/check
-    // 2. Return the response data
-    // 3. Handle errors appropriately
+    try {
+      // The path should be relative to the baseURL
+      const response = await axios.get(`${BASE_URL}/auth/check`);
+      console.log(response)
+       return response.data.user;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        return rejectWithValue(error.response.data);
+      }
+      return rejectWithValue(error.message);
+    }
   }
 );
 
-// TODO: Implement login thunk
-export const login = createAsyncThunk(
-  "auth/login",
-  async (credentials, { rejectWithValue }) => {
-    // TODO: Implement login functionality
-    // 1. Make a POST request to /auth/login with credentials
-    // 2. Return the response data
-    // 3. Handle errors appropriately
-  }
-);
-
-// TODO: Implement register thunk
-export const register = createAsyncThunk(
-  "auth/register",
+// Implement login thunk
+export const loginUser = createAsyncThunk(
+  'auth/login',
   async (userData, { rejectWithValue }) => {
-    // TODO: Implement registration functionality
-    // 1. Make a POST request to /auth/register with userData
-    // 2. Return the response data
-    // 3. Handle errors appropriately
+    try {
+      const response = await axios.post(`${BASE_URL}/auth/login`, userData);
+      return response.data.user; // Assuming the user object is nested under a 'user' key
+    } catch (error) {
+      if (error.response && error.response.data) {
+        return rejectWithValue(error.response.data);
+      }
+      return rejectWithValue(error.message);
+    }
   }
 );
 
-// TODO: Implement logout thunk
+// Implement register thunk
+export const registerUser = createAsyncThunk(
+  'auth/register',
+  async (userData, { rejectWithValue }) => {
+    try {
+      const response = await axios.post(`${BASE_URL}/auth/register`, userData);
+      return response.data.user; // Assuming the user object is nested under a 'user' key
+    } catch (error) {
+      if (error.response && error.response.data) {
+        return rejectWithValue(error.response.data);
+      }
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+// Implement logout thunk
 export const logout = createAsyncThunk(
-  "auth/logout",
+  'auth/logout',
   async (_, { rejectWithValue }) => {
-    // TODO: Implement logout functionality
-    // 1. Make a POST request to /auth/logout
-    // 2. Handle errors appropriately
+    try {
+     await axios.post(`${BASE_URL}/auth/logout`);
+      return 'Logout successful';
+    } catch (error) {
+      if (error.response && error.response.data) {
+        return rejectWithValue(error.response.data);
+      }
+      return rejectWithValue(error.message);
+    }
   }
 );
 
@@ -56,19 +79,78 @@ const initialState = {
 };
 
 const authSlice = createSlice({
-  name: "auth",
+  name: 'auth',
   initialState,
-  reducers: {
-    clearError: (state) => {
-      state.error = null;
-    },
-  },
+ 
   extraReducers: (builder) => {
-    builder;
-    // TODO: Add cases for checkAuthStatus
-    // TODO: Add cases for login
-    // TODO: Add cases for register
-    // TODO: Add cases for logout
+    builder
+      // checkAuthStatus
+      .addCase(checkAuthStatus.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(checkAuthStatus.fulfilled, (state, action) => {
+        state.loading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload.user;
+        state.error = null;
+      })
+      .addCase(checkAuthStatus.rejected, (state, action) => {
+        state.loading = false;
+        state.isAuthenticated = false;
+        state.user = null;
+        state.error = action.payload;
+      })
+
+      // login
+      .addCase(loginUser.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload; // action.payload IS the user object
+        state.error = null;
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.loading = false;
+        state.isAuthenticated = false;
+        state.user = null;
+        state.error = action.payload;
+      })
+
+      // register
+      .addCase(registerUser.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(registerUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload.user; // action.payload.user IS the user object
+        state.error = null;
+      })
+      .addCase(registerUser.rejected, (state, action) => {
+        state.loading = false;
+        state.isAuthenticated = false;
+        state.user = null;
+        state.error = action.payload;
+      })
+
+      // logout
+      .addCase(logout.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(logout.fulfilled, (state) => {
+        state.loading = false;
+        state.isAuthenticated = false;
+        state.user = null;
+        state.error = null;
+      })
+      .addCase(logout.rejected, (state, action) => {
+        state.loading = false;
+        state.isAuthenticated = false;
+        state.user = null;
+        state.error = action.payload;
+      });
   },
 });
 
