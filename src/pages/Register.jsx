@@ -1,4 +1,33 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { registerUser } from "../store/slices/authSlice";
+import { useForm } from "react-hook-form";
+import { registerSchema } from "../schema/authSchema";
+import { zodResolver } from "@hookform/resolvers/zod";
+
 const Register = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const { loading, error } = useSelector((state) => state.auth);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(registerSchema)
+  });
+
+  const onsubmit = async (data) => {
+    try {
+      await dispatch(registerUser(data)).unwrap();
+      navigate("/login");
+    } catch (error) {
+      console.log("waa failed registeration-kaan", error);
+    }
+  };
+
   return (
     <div className="min-h-[60vh] flex items-center justify-center">
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
@@ -6,7 +35,8 @@ const Register = () => {
           Create an Account
         </h2>
 
-        <form className="space-y-4">
+        <form onSubmit={handleSubmit(onsubmit)} className="space-y-4">
+          {/* Email */}
           <div>
             <label
               htmlFor="email"
@@ -17,11 +47,18 @@ const Register = () => {
             <input
               type="email"
               id="email"
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"
-              placeholder="Enter your email"
+              {...register("email")}
+               className={`mt-1 w-full rounded-md p-3 outline-blue-800 ${
+                errors.email ? "outline-red-500" : ""
+              }`}
+              placeholder="Enter your email like naqib@gmail.com"
             />
+            {errors.email?.message && (
+              <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+            )}
           </div>
 
+          {/* Password */}
           <div>
             <label
               htmlFor="password"
@@ -32,11 +69,18 @@ const Register = () => {
             <input
               type="password"
               id="password"
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"
+              {...register("password")}
+               className={`mt-1 w-full rounded-md p-3 outline-blue-800 ${
+                errors.email ? "outline-red-500" : ""
+              }`}
               placeholder="Enter your password"
             />
+            {errors.password?.message && (
+              <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+            )}
           </div>
 
+          {/* Confirm Password */}
           <div>
             <label
               htmlFor="confirmPassword"
@@ -47,17 +91,30 @@ const Register = () => {
             <input
               type="password"
               id="confirmPassword"
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"
+              {...register("confirmPassword")}
+               className={`mt-1 w-full rounded-md p-3 outline-blue-800 ${
+                errors.email ? "outline-red-500" : ""
+              }`}
               placeholder="Confirm your password"
             />
+            {errors.confirmPassword?.message && (
+              <p className="mt-1 text-sm text-red-600">{errors.confirmPassword.message}</p>
+            )}
           </div>
 
+          {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-yellow-500 text-white py-2 px-4 rounded-md hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2"
+            disabled={loading}
+            className="w-full bg-yellow-500 text-white py-2 px-4 rounded-md hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 disabled:opacity-50"
           >
-            Create Account
+            {loading ? "Registering..." : "Create Account"}
           </button>
+
+          {/*  server error */}
+          {error && (
+            <p className="mt-2 text-center text-sm text-red-600">{error}</p>
+          )}
         </form>
 
         <p className="mt-4 text-center text-sm text-gray-600">
