@@ -1,5 +1,5 @@
 import {
-  Sticker as Sticky,
+  StickyNote as StickyIcon, // ✅ sax
   Plus,
   List,
   LogOut,
@@ -16,8 +16,8 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const { isAuthenticated, user } = useSelector((state) => state.auth);
 
-  const handleLogout = () => {
-    dispatch(logout());
+  const handleLogout = async () => {
+    await dispatch(logout());
     navigate("/login");
   };
 
@@ -25,16 +25,20 @@ const Navbar = () => {
     <header className="bg-white shadow-sm">
       <div className="container mx-auto px-4 py-4">
         <nav className="flex items-center justify-between">
+          {/* Logo */}
           <Link
             to="/"
             className="flex items-center gap-2 text-yellow-600 font-bold text-xl"
           >
-            <Sticky size={24} />
+            <StickyIcon size={24} />
             <span>Sticky Notes</span>
           </Link>
 
-          <div className="flex gap-4">
-       
+          {/* Navigation Links */}
+          <div className="flex items-center gap-4">
+            {isAuthenticated ? (
+              <>
+                {/* Create Note */}
                 <Link
                   to="/"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -47,6 +51,7 @@ const Navbar = () => {
                   <span>Create</span>
                 </Link>
 
+                {/* View Notes */}
                 <Link
                   to="/notes"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -59,6 +64,7 @@ const Navbar = () => {
                   <span>View All</span>
                 </Link>
 
+                {/* Logout */}
                 <button
                   onClick={handleLogout}
                   className="flex items-center gap-1 px-3 py-2 rounded-md transition-colors hover:bg-gray-100 text-gray-700"
@@ -66,8 +72,17 @@ const Navbar = () => {
                   <LogOut size={18} />
                   <span>Logout</span>
                 </button>
- 
-      
+
+                {/* Optional: show username */}
+                {user && (
+                  <span className="ml-2 text-sm text-gray-600">
+                    Hi, {user.name || user.email}
+                  </span>
+                )}
+              </>
+            ) : (
+              <>
+                {/* Login */}
                 <Link
                   to="/login"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -80,6 +95,7 @@ const Navbar = () => {
                   <span>Login</span>
                 </Link>
 
+                {/* Register */}
                 <Link
                   to="/register"
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
@@ -91,7 +107,8 @@ const Navbar = () => {
                   <UserPlus size={18} />
                   <span>Register</span>
                 </Link>
-     
+              </>
+            )}
           </div>
         </nav>
       </div>

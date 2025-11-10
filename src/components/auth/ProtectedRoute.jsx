@@ -3,8 +3,8 @@ import { useSelector } from "react-redux";
 
 const ProtectedRoute = ({ children, requireAuth }) => {
   const { isAuthenticated, loading } = useSelector((state) => state.auth);
+  const location = useLocation();
 
-  // Show loading state while checking authentication
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -16,13 +16,14 @@ const ProtectedRoute = ({ children, requireAuth }) => {
     );
   }
 
-  // TODO: If route requires authentication and user is not authenticated, redirect to login
- 
+  if (requireAuth && !isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
 
-  //TODO: If route requires unauthenticated user and user is authenticated, redirect to notes
+  if (!requireAuth && isAuthenticated) {
+    return <Navigate to="/notes" replace />;
+  }
 
-
-  // Otherwise, render the children
   return children;
 };
 
