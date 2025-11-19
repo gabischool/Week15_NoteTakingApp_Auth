@@ -1,11 +1,12 @@
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { checkAuthStatus } from "../store/slices/authSlice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { createNote } from "../store/slices/notesSlice";
 import { noteSchema } from "../schema/notes";
+
 
 const CreateNoteForm = () => {
   const dispatch = useDispatch();
@@ -23,6 +24,8 @@ const CreateNoteForm = () => {
       title: "",
       content: "",
     },
+
+
   });
 
   const onSubmit = async (data) => {
