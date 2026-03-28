@@ -1,6 +1,11 @@
 import CreateNoteForm from "../components/CreateNoteForm";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 const CreateNote = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8 text-center">
@@ -8,7 +13,7 @@ const CreateNote = () => {
           Create a New Sticky Note
         </h1>
         <p className="text-gray-600">
-          Jot down your thoughts, ideas, or reminders
+          jot down your thoughts, ideas, or reminders
         </p>
       </div>
 

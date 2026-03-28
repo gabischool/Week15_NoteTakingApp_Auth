@@ -1,12 +1,50 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useDispatch, useSelector } from "react-redux";
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { register as registerUser } from "../store/slices/authSlice";
+
+ const registerSchema = z.object({
+   email: z.string().email("Invalid email address"),
+   password: z.string().min(6, "Password must be at least 6 characters"),
+    confirmPassword: z.string().min(6, "Confirm Password must be at least 6 characters"),
+  }).refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+  });
+
 const Register = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(
+      registerSchema)
+    });
+  const onSubmit = async (data) => {
+    dispatch(registerUser(data))
+      .unwrap()
+      .then(() => {
+        navigate("/login");
+      })
+      .catch((error) => {
+        console.error("Registration failed:", error);
+      });
+    //Handle form submission
+   // console.log("Form data:", data);
+  };
   return (
+    
     <div className="min-h-[60vh] flex items-center justify-center">
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
         <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">
           Create an Account
         </h2>
 
-        <form className="space-y-4">
+        <form className="space-y-4"onSubmit={handleSubmit(onSubmit)}>
           <div>
             <label
               htmlFor="email"
@@ -19,6 +57,7 @@ const Register = () => {
               id="email"
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"
               placeholder="Enter your email"
+              {...register("email")}
             />
           </div>
 
@@ -34,6 +73,7 @@ const Register = () => {
               id="password"
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"
               placeholder="Enter your password"
+              {...register("password")}
             />
           </div>
 
@@ -49,6 +89,7 @@ const Register = () => {
               id="confirmPassword"
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"
               placeholder="Confirm your password"
+              {...register("confirmPassword")}
             />
           </div>
 
