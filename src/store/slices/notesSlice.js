@@ -2,54 +2,90 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { BASE_URL } from "../BaseUrl";
 
-// Async thunks
+// Helper to get auth header
+const getAuthConfig = (getState) => {
+  const token = getState().auth.token;
+
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
+
+// ================== Thunks ==================
+
 export const fetchNotes = createAsyncThunk(
   "notes/fetchNotes",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const response = await axios.get(`${BASE_URL}/notes`);
+      const response = await axios.get(
+        `${BASE_URL}/notes`,
+        getAuthConfig(getState)
+      );
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch notes"
+      );
     }
   }
 );
 
 export const createNote = createAsyncThunk(
   "notes/createNote",
-  async (noteData, { rejectWithValue }) => {
+  async (noteData, { rejectWithValue, getState }) => {
     try {
-      const response = await axios.post(`${BASE_URL}/notes`, noteData);
+      const response = await axios.post(
+        `${BASE_URL}/notes`,
+        noteData,
+        getAuthConfig(getState)
+      );
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to create note"
+      );
     }
   }
 );
 
 export const updateNote = createAsyncThunk(
   "notes/updateNote",
-  async ({ id, noteData }, { rejectWithValue }) => {
+  async ({ id, noteData }, { rejectWithValue, getState }) => {
     try {
-      const response = await axios.put(`${BASE_URL}/notes/${id}`, noteData);
+      const response = await axios.put(
+        `${BASE_URL}/notes/${id}`,
+        noteData,
+        getAuthConfig(getState)
+      );
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to update note"
+      );
     }
   }
 );
 
 export const deleteNote = createAsyncThunk(
   "notes/deleteNote",
-  async (id, { rejectWithValue }) => {
+  async (id, { rejectWithValue, getState }) => {
     try {
-      await axios.delete(`${BASE_URL}/notes/${id}`);
+      await axios.delete(
+        `${BASE_URL}/notes/${id}`,
+        getAuthConfig(getState)
+      );
       return id;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to delete note"
+      );
     }
   }
 );
+
+// ================== Slice ==================
 
 const initialState = {
   notes: [],
@@ -74,7 +110,6 @@ const notesSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Fetch Notes
       .addCase(fetchNotes.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -85,9 +120,9 @@ const notesSlice = createSlice({
       })
       .addCase(fetchNotes.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Failed to fetch notes";
+        state.error = action.payload;
       })
-      // Create Note
+
       .addCase(createNote.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -98,9 +133,9 @@ const notesSlice = createSlice({
       })
       .addCase(createNote.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Failed to create note";
+        state.error = action.payload;
       })
-      // Update Note
+
       .addCase(updateNote.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -116,20 +151,22 @@ const notesSlice = createSlice({
       })
       .addCase(updateNote.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Failed to update note";
+        state.error = action.payload;
       })
-      // Delete Note
+
       .addCase(deleteNote.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(deleteNote.fulfilled, (state, action) => {
         state.loading = false;
-        state.notes = state.notes.filter((note) => note.id !== action.payload);
+        state.notes = state.notes.filter(
+          (note) => note.id !== action.payload
+        );
       })
       .addCase(deleteNote.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Failed to delete note";
+        state.error = action.payload;
       });
   },
 });

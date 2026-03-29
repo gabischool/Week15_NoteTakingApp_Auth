@@ -1,76 +1,117 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-import { BASE_URL } from "../BaseUrl";
 
-// Configure axios to include credentials
-axios.defaults.withCredentials = true;
+const API = "http://localhost:3001/api/auth";
 
-// TODO: Implement checkAuthStatus thunk
-export const checkAuthStatus = createAsyncThunk(
-  "auth/checkStatus",
-  async (_, { rejectWithValue }) => {
-    // TODO: Implement authentication status check
-    // 1. Make a GET request to /auth/check
-    // 2. Return the response data
-    // 3. Handle errors appropriately
-  }
-);
+// 🔑 Load token from localStorage
+const token = localStorage.getItem("token");
 
-// TODO: Implement login thunk
+// 🔑 Set token globally if exists
+if (token) {
+  axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+}
+
+// ================= THUNKS =================
+
 export const login = createAsyncThunk(
   "auth/login",
-  async (credentials, { rejectWithValue }) => {
-    // TODO: Implement login functionality
-    // 1. Make a POST request to /auth/login with credentials
-    // 2. Return the response data
-    // 3. Handle errors appropriately
+  async (data, { rejectWithValue }) => {
+    try {
+      const res = await axios.post(`${API}/login`, data);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Login failed"
+      );
+    }
   }
 );
 
-// TODO: Implement register thunk
 export const register = createAsyncThunk(
   "auth/register",
-  async (userData, { rejectWithValue }) => {
-    // TODO: Implement registration functionality
-    // 1. Make a POST request to /auth/register with userData
-    // 2. Return the response data
-    // 3. Handle errors appropriately
+  async (data, { rejectWithValue }) => {
+    try {
+      const res = await axios.post(`${API}/register`, data);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Registration failed"
+      );
+    }
   }
 );
 
-// TODO: Implement logout thunk
-export const logout = createAsyncThunk(
-  "auth/logout",
-  async (_, { rejectWithValue }) => {
-    // TODO: Implement logout functionality
-    // 1. Make a POST request to /auth/logout
-    // 2. Handle errors appropriately
-  }
-);
-
-const initialState = {
-  user: null,
-  isAuthenticated: false,
-  loading: true,
-  error: null,
-};
+// ================= SLICE =================
 
 const authSlice = createSlice({
   name: "auth",
-  initialState,
+  initialState: {
+    user: null,
+    token: token || null,
+    isAuthenticated: !!token,
+    loading: false,
+    error: null,
+  },
+
   reducers: {
-    clearError: (state) => {
-      state.error = null;
+    logout: (state) => {
+      state.user = null;
+      state.token = null;
+      state.isAuthenticated = false;
+
+      // 🔥 remove token
+      localStorage.removeItem("token");
+      delete axios.defaults.headers.common["Authorization"];
     },
   },
+
   extraReducers: (builder) => {
-    builder;
-    // TODO: Add cases for checkAuthStatus
-    // TODO: Add cases for login
-    // TODO: Add cases for register
-    // TODO: Add cases for logout
+    builder
+      // LOGIN
+      .addCase(login.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(login.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+        state.isAuthenticated = true;
+
+        // 🔥 SAVE TOKEN
+        localStorage.setItem("token", action.payload.token);
+        axios.defaults.headers.common[
+          "Authorization"
+        ] = `Bearer ${action.payload.token}`;
+      })
+      .addCase(login.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
+      // REGISTER
+      .addCase(register.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(register.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+        state.isAuthenticated = true;
+
+        // 🔥 SAVE TOKEN
+        localStorage.setItem("token", action.payload.token);
+        axios.defaults.headers.common[
+          "Authorization"
+        ] = `Bearer ${action.payload.token}`;
+      })
+      .addCase(register.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      });
   },
 });
 
-export const { clearError } = authSlice.actions;
+export const { logout } = authSlice.actions;
 export default authSlice.reducer;

@@ -14,7 +14,7 @@ const Navbar = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { isAuthenticated, user } = useSelector((state) => state.auth);
+  const { isAuthenticated } = useSelector((state) => state.auth);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -34,10 +34,13 @@ const Navbar = () => {
           </Link>
 
           <div className="flex gap-4">
-       
+
+            {/*  If logged in */}
+            {isAuthenticated ? (
+              <>
                 <Link
                   to="/"
-                  className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
+                  className={`flex items-center gap-1 px-3 py-2 rounded-md ${
                     pathname === "/"
                       ? "bg-yellow-100 text-yellow-700"
                       : "hover:bg-gray-100 text-gray-700"
@@ -49,7 +52,7 @@ const Navbar = () => {
 
                 <Link
                   to="/notes"
-                  className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
+                  className={`flex items-center gap-1 px-3 py-2 rounded-md ${
                     pathname === "/notes"
                       ? "bg-yellow-100 text-yellow-700"
                       : "hover:bg-gray-100 text-gray-700"
@@ -61,16 +64,18 @@ const Navbar = () => {
 
                 <button
                   onClick={handleLogout}
-                  className="flex items-center gap-1 px-3 py-2 rounded-md transition-colors hover:bg-gray-100 text-gray-700"
+                  className="flex items-center gap-1 px-3 py-2 rounded-md hover:bg-gray-100 text-gray-700"
                 >
                   <LogOut size={18} />
                   <span>Logout</span>
                 </button>
- 
-      
+              </>
+            ) : (
+              /*  If NOT logged in */
+              <>
                 <Link
                   to="/login"
-                  className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
+                  className={`flex items-center gap-1 px-3 py-2 rounded-md ${
                     pathname === "/login"
                       ? "bg-yellow-100 text-yellow-700"
                       : "hover:bg-gray-100 text-gray-700"
@@ -82,7 +87,7 @@ const Navbar = () => {
 
                 <Link
                   to="/register"
-                  className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
+                  className={`flex items-center gap-1 px-3 py-2 rounded-md ${
                     pathname === "/register"
                       ? "bg-yellow-100 text-yellow-700"
                       : "hover:bg-gray-100 text-gray-700"
@@ -91,7 +96,9 @@ const Navbar = () => {
                   <UserPlus size={18} />
                   <span>Register</span>
                 </Link>
-     
+              </>
+            )}
+
           </div>
         </nav>
       </div>
