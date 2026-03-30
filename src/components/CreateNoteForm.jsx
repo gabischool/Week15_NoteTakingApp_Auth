@@ -26,7 +26,7 @@ const CreateNoteForm = () => {
   });
 
   const onSubmit = async (data) => {
-    const result = await dispatch(createNote(data));
+    const result = dispatch(createNote(data));
     if (!result.error) {
       reset();
       navigate("/notes");
