@@ -8,6 +8,7 @@ export const fetchNotes = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await axios.get(`${BASE_URL}/notes`);
+      withCredentials: true
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response.data);
@@ -20,6 +21,7 @@ export const createNote = createAsyncThunk(
   async (noteData, { rejectWithValue }) => {
     try {
       const response = await axios.post(`${BASE_URL}/notes`, noteData);
+      withCredentials: true
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response.data);
